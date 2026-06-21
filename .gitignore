@@ -1,0 +1,5 @@
+/config/database.php
+/storage/logs/*.log
+/.idea/
+/.vscode/
+

@@ -1,0 +1,1 @@
+<div class="empty-state page-error"><span>403</span><h2>Acesso reservado.</h2><p>Esta área requer permissões de administrador.</p><a class="button button-primary" href="<?= url('/') ?>">Voltar à visão geral</a></div>

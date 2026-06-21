@@ -1,0 +1,77 @@
+CREATE DATABASE IF NOT EXISTS g_venda CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE g_venda;
+
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(180) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'normal') NOT NULL DEFAULT 'normal',
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS clients (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    nif VARCHAR(30) NULL UNIQUE,
+    email VARCHAR(180) NULL,
+    phone VARCHAR(40) NULL,
+    address VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_clients_name (name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    sku VARCHAR(60) NOT NULL UNIQUE,
+    description TEXT NULL,
+    price DECIMAL(15,2) NOT NULL DEFAULT 0,
+    stock DECIMAL(15,2) NOT NULL DEFAULT 0,
+    tax_rate DECIMAL(5,2) NOT NULL DEFAULT 14,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_products_name (name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sales (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    invoice_number VARCHAR(40) NOT NULL UNIQUE,
+    client_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    issued_at DATETIME NOT NULL,
+    status ENUM('issued', 'cancelled') NOT NULL DEFAULT 'issued',
+    notes VARCHAR(500) NULL,
+    subtotal DECIMAL(15,2) NOT NULL,
+    discount_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+    tax_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+    total DECIMAL(15,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sales_client FOREIGN KEY (client_id) REFERENCES clients(id),
+    CONSTRAINT fk_sales_user FOREIGN KEY (user_id) REFERENCES users(id),
+    INDEX idx_sales_issued_at (issued_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sale_items (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sale_id BIGINT UNSIGNED NOT NULL,
+    product_id BIGINT UNSIGNED NOT NULL,
+    product_name VARCHAR(160) NOT NULL,
+    sku VARCHAR(60) NOT NULL,
+    quantity DECIMAL(15,2) NOT NULL,
+    unit_price DECIMAL(15,2) NOT NULL,
+    discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+    tax_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
+    line_subtotal DECIMAL(15,2) NOT NULL,
+    line_discount DECIMAL(15,2) NOT NULL,
+    line_tax DECIMAL(15,2) NOT NULL,
+    line_total DECIMAL(15,2) NOT NULL,
+    CONSTRAINT fk_items_sale FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE,
+    CONSTRAINT fk_items_product FOREIGN KEY (product_id) REFERENCES products(id),
+    INDEX idx_items_sale (sale_id)
+) ENGINE=InnoDB;
+
