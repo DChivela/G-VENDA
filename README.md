@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # G-Venda
 
 Sistema web básico de faturação desenvolvido em PHP, seguindo o padrão MVC. Permite gerir clientes, produtos e utilizadores, emitir vendas, controlar o stock e pré-visualizar uma fatura pronta para impressão ou PDF.
@@ -336,3 +337,6 @@ Altere a palavra-passe inicial após o primeiro acesso.
 - Para mudar tabelas e relações: edite `database/base_dados.sql` e prepare uma migração para bases já instaladas.
 
 > A fatura gerada é uma simulação de documento comercial. Antes do uso fiscal real, adapte a numeração, os requisitos da AGT, a certificação e os dados da empresa à legislação aplicável.
+=======
+# G-VENDA
+>>>>>>> 4a1cb44e4126d699570dc31d4a93b71e8f0faeef
